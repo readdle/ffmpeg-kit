@@ -424,6 +424,15 @@ fi
 
 ########################### CUSTOMIZATIONS #######################
 
+# 0. Source patches from patches/ffmpeg (applied once; this script runs per architecture)
+for FFMPEG_PATCH in "${BASEDIR}"/patches/ffmpeg/*.patch; do
+  if git apply --reverse --check "${FFMPEG_PATCH}" 1>>"${BASEDIR}"/build.log 2>&1; then
+    echo -e "INFO: Patch already applied: ${FFMPEG_PATCH}\n" 1>>"${BASEDIR}"/build.log 2>&1
+  else
+    git apply "${FFMPEG_PATCH}" 1>>"${BASEDIR}"/build.log 2>&1 || { echo -e "ERROR: Failed to apply ${FFMPEG_PATCH}\n" 1>>"${BASEDIR}"/build.log 2>&1; exit 1; }
+  fi
+done
+
 # 1. Workaround to prevent adding of -mdynamic-no-pic flag
 ${SED_INLINE} 's/check_cflags -mdynamic-no-pic && add_asflags -mdynamic-no-pic;/check_cflags -mdynamic-no-pic;/g' ./configure 1>>"${BASEDIR}"/build.log 2>&1 || exit 1
 
